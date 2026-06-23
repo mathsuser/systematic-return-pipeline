@@ -1,0 +1,12 @@
+asset,ticker,name
+US_LargeCap,SPY,SPDR S&P 500 ETF
+US_SmallCap,IWM,iShares Russell 2000 ETF
+Intl_Developed,EFA,iShares MSCI EAFE ETF
+Emerging_Markets,EEM,iShares MSCI Emerging Markets ETF
+US_Treasuries,IEF, iShares 7-10 Year Treasury ETF
+TIPS,TIP,iShares TIPS Bond ETF
+US_Aggregate_Bonds,AGG, iShares Core U.S. Aggregate Bond ETF
+REITs,IYR,iShares U.S. Real Estate ETF
+Commodities,GSG,iShares S&P GSCI Commodity-Indexed Trust
+Cash,BIL,SPDR Bloomberg 1-3 Month T-Bill ETF
+Commodities_Index,^SPGSCI, S&P GSCI Index

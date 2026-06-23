@@ -1,0 +1,17 @@
+{
+  "source": "manual",
+  "description": "Canonical list of crypto tickers available via Yahoo Finance used by extract_crypto.py. Maintained in-repo to avoid external rate limits.",
+  "tickers": [
+    "BTC-USD",
+    "ETH-USD",
+    "LTC-USD",
+    "BCH-USD",
+    "XRP-USD",
+    "DOGE-USD",
+    "ADA-USD",
+    "SOL-USD",
+    "DOT-USD",
+    "LINK-USD"
+  ],
+  "generated_at": "2025-09-20"
+}

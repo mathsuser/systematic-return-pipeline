@@ -1,0 +1,6 @@
+{
+  "etfs": ["SPY", "EFA", "EEM", "IWM", "AGG"],
+  "large_cap": ["AAPL", "MSFT", "GOOGL", "AMZN", "META"],
+  "financials": ["JPM", "BAC", "WFC", "GS", "MS"],
+  "healthcare": ["UNH", "JNJ", "PFE", "ABBV", "TMO"]
+}

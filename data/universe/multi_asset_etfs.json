@@ -1,0 +1,7 @@
+{
+  "credit": ["LQD", "HYG", "VCIT", "VCSH", "EMB"],
+  "rates": ["SHY", "IEF", "TLT", "GOVT"],
+  "broad_bonds": ["AGG", "BND"],
+  "equity": ["SPY", "QQQ", "EFA", "EEM"],
+  "alternatives": ["GLD", "BTC-USD"]
+}

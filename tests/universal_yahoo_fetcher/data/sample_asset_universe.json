@@ -1,0 +1,39 @@
+{
+  "asset_classes": {
+    "large_cap_technology": {
+      "description": "Large Cap Technology Stocks",
+      "assets": {
+        "apple": {
+          "ticker": "AAPL",
+          "name": "Apple Inc",
+          "weight": 0.25
+        },
+        "microsoft": {
+          "ticker": "MSFT",
+          "name": "Microsoft Corporation",
+          "weight": 0.25
+        }
+      }
+    },
+    "internet_services": {
+      "description": "Internet and Digital Services",
+      "assets": {
+        "alphabet": {
+          "ticker": "GOOGL",
+          "name": "Alphabet Inc Class A",
+          "weight": 0.2
+        },
+        "amazon": {
+          "ticker": "AMZN", 
+          "name": "Amazon.com Inc",
+          "weight": 0.15
+        },
+        "meta": {
+          "ticker": "META",
+          "name": "Meta Platforms Inc", 
+          "weight": 0.15
+        }
+      }
+    }
+  }
+}

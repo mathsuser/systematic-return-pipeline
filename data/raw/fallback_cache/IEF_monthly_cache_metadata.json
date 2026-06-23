@@ -1,0 +1,20 @@
+{
+  "ticker": "IEF",
+  "frequency": "monthly",
+  "source": "Yahoo Finance live fetch",
+  "cached_at": "2026-06-23T20:19:13.210648+00:00",
+  "data_shape": [
+    402,
+    3
+  ],
+  "date_range": {
+    "start": "2015-01-31 00:00:00",
+    "end": "2026-06-30 00:00:00"
+  },
+  "data_types": [
+    "Adj_Close",
+    "Close",
+    "Dividends"
+  ],
+  "cache_contract": "{TICKER}_monthly_cache.pkl"
+}

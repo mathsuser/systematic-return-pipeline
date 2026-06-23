@@ -1,0 +1,7 @@
+{
+  "us_equity": ["SPY"],
+  "international_equity": ["EFA"],
+  "treasuries": ["IEF"],
+  "gold": ["GLD"],
+  "cash_like": ["BIL"]
+}

@@ -1,0 +1,23 @@
+{
+  "ticker": "IEF",
+  "frequency": "daily",
+  "asset_type": "unknown",
+  "cached_date": "2025-11-05T12:28:42.586892",
+  "data_shape": [
+    29555,
+    3
+  ],
+  "date_range": {
+    "start": "2002-07-30T00:00:00",
+    "end": "2025-11-03T00:00:00"
+  },
+  "data_types": [
+    "Adj_Close",
+    "Close",
+    "Dividends",
+    "High",
+    "Low",
+    "Volume"
+  ],
+  "version": "2.1"
+}

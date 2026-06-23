@@ -1,0 +1,22 @@
+{
+  "asset_1": {
+    "ticker": "AAPL",
+    "weight": 0.2
+  },
+  "asset_2": {
+    "ticker": "MSFT", 
+    "weight": 0.2
+  },
+  "asset_3": {
+    "ticker": "GOOGL",
+    "weight": 0.2
+  },
+  "asset_4": {
+    "ticker": "AMZN",
+    "weight": 0.2
+  },
+  "asset_5": {
+    "ticker": "META",
+    "weight": 0.2
+  }
+}

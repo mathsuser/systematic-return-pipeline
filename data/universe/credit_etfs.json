@@ -1,0 +1,6 @@
+{
+  "investment_grade_credit": ["LQD", "VCIT", "VCSH"],
+  "high_yield_credit": ["HYG", "JNK"],
+  "emerging_market_debt": ["EMB"],
+  "duration_reference": ["SHY", "IEF", "TLT"]
+}

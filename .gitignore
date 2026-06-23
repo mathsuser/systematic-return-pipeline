@@ -1,0 +1,34 @@
+.DS_Store
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Generated research outputs
+data/processed/*
+!data/processed/us_equities_tickers_20250710/
+!data/processed/us_equities_tickers_20250710/20250710_XLE_tickers.txt
+data/outputs/
+data/raw/fallback_cache*/
+!data/raw/fallback_cache/
+data/raw/fallback_cache/*
+!data/raw/fallback_cache/README.md
+!data/raw/fallback_cache/IEF_daily_cache.pkl
+!data/raw/fallback_cache/IEF_daily_cache_metadata.json
+!data/raw/fallback_cache/IEF_weekly_cache.pkl
+!data/raw/fallback_cache/IEF_weekly_cache_metadata.json
+!data/raw/fallback_cache/IEF_monthly_cache.pkl
+!data/raw/fallback_cache/IEF_monthly_cache_metadata.json
+logs/
+
+# Keep sample data intentionally small and reviewable.
+!data/sample_outputs/

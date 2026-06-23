@@ -1,0 +1,93 @@
+{
+  "asset_classes": {
+    "equity_broad": {
+      "description": "Broad Market Equity ETFs",
+      "assets": {
+        "US_LargeCap": {
+          "ticker": "SPY",
+          "name": "SPDR S&P 500 ETF",
+          "category": "US_Equity",
+          "market_cap": "Large",
+          "geography": "US"
+        },
+        "US_SmallCap": {
+          "ticker": "IWM", 
+          "name": "iShares Russell 2000 ETF",
+          "category": "US_Equity",
+          "market_cap": "Small",
+          "geography": "US"
+        },
+        "Intl_Developed": {
+          "ticker": "EFA",
+          "name": "iShares MSCI EAFE ETF", 
+          "category": "International_Equity",
+          "market_cap": "Large",
+          "geography": "Developed_Ex_US"
+        },
+        "Emerging_Markets": {
+          "ticker": "EEM",
+          "name": "iShares MSCI Emerging Markets ETF",
+          "category": "International_Equity", 
+          "market_cap": "Large",
+          "geography": "Emerging"
+        }
+      }
+    },
+    "fixed_income": {
+      "description": "Bond and Fixed Income ETFs",
+      "assets": {
+        "US_Treasuries": {
+          "ticker": "IEF",
+          "name": "iShares 7-10 Year Treasury ETF",
+          "category": "Government_Bonds",
+          "duration": "Medium",
+          "geography": "US"
+        },
+        "TIPS": {
+          "ticker": "TIP",
+          "name": "iShares TIPS Bond ETF",
+          "category": "Inflation_Protected",
+          "duration": "Medium", 
+          "geography": "US"
+        },
+        "US_Aggregate_Bonds": {
+          "ticker": "AGG",
+          "name": "iShares Core U.S. Aggregate Bond ETF",
+          "category": "Aggregate_Bonds",
+          "duration": "Medium",
+          "geography": "US"
+        }
+      }
+    },
+    "alternatives": {
+      "description": "Alternative Asset Classes",
+      "assets": {
+        "REITs": {
+          "ticker": "IYR",
+          "name": "iShares U.S. Real Estate ETF",
+          "category": "Real_Estate",
+          "geography": "US"
+        },
+        "Commodities": {
+          "ticker": "GSG", 
+          "name": "iShares S&P GSCI Commodity-Indexed Trust",
+          "category": "Commodities"
+        },
+        "Cash": {
+          "ticker": "BIL",
+          "name": "SPDR Bloomberg 1-3 Month T-Bill ETF", 
+          "category": "Cash_Equivalents",
+          "geography": "US"
+        }
+      }
+    }
+  },
+  "indices": {
+    "Commodities_Index": {
+      "ticker": "^SPGSCI",
+      "name": "S&P GSCI Index",
+      "category": "Index",
+      "type": "Commodities"
+    }
+  }
+}
