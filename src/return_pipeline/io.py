@@ -80,7 +80,9 @@ def write_metadata_and_provenance(
 ) -> None:
     output_dir = Path(manifest.output_dir)
     write_json(metadata, output_dir / "metadata.json")
-    write_json({**provenance, "generated_files": manifest.generated_files}, output_dir / "provenance.json")
+    write_json(
+        {**provenance, "generated_files": manifest.generated_files}, output_dir / "provenance.json"
+    )
 
 
 def read_return_panel(path: str | Path) -> pd.DataFrame:

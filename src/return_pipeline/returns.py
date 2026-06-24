@@ -6,7 +6,6 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-
 FREQUENCY_TO_PANDAS = {
     "daily": "D",
     "weekly": "W-FRI",
@@ -40,7 +39,11 @@ def compute_return_panels(
 
     close_f = resample_prices(close, frequency)
     adj_f = resample_prices(adj_close, frequency)
-    div_f = resample_dividends(dividends, frequency, close_f.columns) if dividends is not None else 0 * close_f
+    div_f = (
+        resample_dividends(dividends, frequency, close_f.columns)
+        if dividends is not None
+        else 0 * close_f
+    )
 
     basic = close_f.pct_change().dropna(how="all")
     total_source = adj_f if not adj_f.dropna(how="all").empty else close_f

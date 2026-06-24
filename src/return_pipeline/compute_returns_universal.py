@@ -38,11 +38,13 @@ Author: Fatima Ezzahra Jabiri
 Date: 2025-07-21 (updated 2025-09-20)
 """
 
-import pandas as pd
-import numpy as np
-from return_pipeline.standardize_data import standardize_data
 import warnings
+
+import numpy as np
+import pandas as pd
 from pandas.tseries import offsets
+
+from return_pipeline.standardize_data import standardize_data
 
 
 # Module-level helper to map freq tokens to pandas offset objects for resample/groupby usage
@@ -73,30 +75,38 @@ def _freq_to_resample(freq_in):
         - string tokens (case-insensitive): 'D','B','W','M','ME','Q','A','Y'
 
     """
-            
+
     if freq_in is None:
         return None
     if isinstance(freq_in, (offsets.BaseOffset,)):
         return freq_in
     f = str(freq_in).upper()
-    if f in {'M', 'ME'}:
+    if f in {"M", "ME"}:
         return offsets.MonthEnd()
-    if f in {'D'}:
+    if f in {"D"}:
         return offsets.Day()
-    if f in {'B'}:
+    if f in {"B"}:
         return offsets.BusinessDay()
-    if f in {'W'}:
+    if f in {"W"}:
         return offsets.Week()
-    if f in {'Q'}:
+    if f in {"Q"}:
         return offsets.QuarterEnd()
-    if f in {'A', 'Y'}:
+    if f in {"A", "Y"}:
         return offsets.YearEnd()
     # fallback: return original token (pandas will accept strings)
     return freq_in
 
 
-def _compute_returns(price_df, return_type='total_return', method='arithmetic',
-                     allow_adj_for_basic=False, asset_label=None, freq='M', round_decimals=6, strict=False):
+def _compute_returns(
+    price_df,
+    return_type="total_return",
+    method="arithmetic",
+    allow_adj_for_basic=False,
+    asset_label=None,
+    freq="M",
+    round_decimals=6,
+    strict=False,
+):
     """
     Improved returns calculator that returns price returns and dividends separately, plus metadata.
 
@@ -129,82 +139,86 @@ def _compute_returns(price_df, return_type='total_return', method='arithmetic',
 
     # Early empty/invalid guard
     if df.empty or (
-        (('Adj_Close' in df.columns and df['Adj_Close'].isna().all()) or 'Adj_Close' not in df.columns) and
-        (('Close' in df.columns and df['Close'].isna().all()) or 'Close' not in df.columns)
+        (
+            ("Adj_Close" in df.columns and df["Adj_Close"].isna().all())
+            or "Adj_Close" not in df.columns
+        )
+        and (("Close" in df.columns and df["Close"].isna().all()) or "Close" not in df.columns)
     ):
         msg = "Input DataFrame is empty or all price columns are NaN. Returning all-NaN returns."
         meta_warnings.append(msg)
         if strict:
             raise ValueError(msg)
         out = pd.DataFrame(index=df.index)
-        out['Return'] = np.nan
+        out["Return"] = np.nan
         if asset_label:
-            out['Asset'] = asset_label
+            out["Asset"] = asset_label
         dividends = pd.Series(index=df.index, data=np.nan)
         metadata = {
-            'source_cols': list(df.columns),
-            'used_cols': [],
-            'frequency_inferred': None,
-            'row_count': len(df),
-            'skipped': True,
-            'warnings': meta_warnings
+            "source_cols": list(df.columns),
+            "used_cols": [],
+            "frequency_inferred": None,
+            "row_count": len(df),
+            "skipped": True,
+            "warnings": meta_warnings,
         }
         return out, dividends, metadata
 
     # Determine precedence deterministically (no use_adjusted flag)
     # For 'total_return' prefer 'Adj_Close' if present; for 'basic' prefer 'Close'.
     price_col = None
-    dividends_exist = 'Dividends' in df.columns and df['Dividends'].notna().any()
 
-    if return_type == 'total_return':
-        if 'Adj_Close' in df.columns and df['Adj_Close'].notna().any():
-            price_col = 'Adj_Close'
-        elif 'Close' in df.columns and df['Close'].notna().any():
-            price_col = 'Close'
+    if return_type == "total_return":
+        if "Adj_Close" in df.columns and df["Adj_Close"].notna().any():
+            price_col = "Adj_Close"
+        elif "Close" in df.columns and df["Close"].notna().any():
+            price_col = "Close"
             # Emit a runtime warning and record metadata warning that we're falling back to Close
             warn_msg = "Adj_Close not available; falling back to Close and aggregating Dividends for total_return."
             meta_warnings.append(warn_msg)
-            warnings.warn(warn_msg)
+            warnings.warn(warn_msg, stacklevel=2)
         else:
             msg = "Neither 'Adj_Close' nor 'Close' column found or both empty for total_return."
             meta_warnings.append(msg)
             if strict:
                 raise ValueError(msg)
             out = pd.DataFrame(index=df.index)
-            out['Return'] = np.nan
+            out["Return"] = np.nan
             dividends = pd.Series(index=df.index, data=np.nan)
             metadata = {
-                'source_cols': list(df.columns),
-                'used_cols': [],
-                'frequency_inferred': None,
-                'row_count': len(df),
-                'skipped': True,
-                'warnings': meta_warnings
+                "source_cols": list(df.columns),
+                "used_cols": [],
+                "frequency_inferred": None,
+                "row_count": len(df),
+                "skipped": True,
+                "warnings": meta_warnings,
             }
             return out, dividends, metadata
-    elif return_type == 'basic':
-        if 'Close' in df.columns and df['Close'].notna().any():
-            price_col = 'Close'
-        elif 'Adj_Close' in df.columns and df['Adj_Close'].notna().any():
+    elif return_type == "basic":
+        if "Close" in df.columns and df["Close"].notna().any():
+            price_col = "Close"
+        elif "Adj_Close" in df.columns and df["Adj_Close"].notna().any():
             # Adj present but basic requested; only allow if explicit flag set
             if allow_adj_for_basic:
-                price_col = 'Adj_Close'
-                meta_warnings.append("Only 'Adj_Close' available; computing basic from adjusted because allow_adj_for_basic=True.")
+                price_col = "Adj_Close"
+                meta_warnings.append(
+                    "Only 'Adj_Close' available; computing basic from adjusted because allow_adj_for_basic=True."
+                )
             else:
                 msg = "Only 'Adj_Close' available but 'basic' requested; set allow_adj_for_basic=True to compute from adjusted."
                 meta_warnings.append(msg)
                 if strict:
                     raise ValueError(msg)
                 out = pd.DataFrame(index=df.index)
-                out['Return'] = np.nan
+                out["Return"] = np.nan
                 dividends = pd.Series(index=df.index, data=np.nan)
                 metadata = {
-                    'source_cols': list(df.columns),
-                    'used_cols': [],
-                    'frequency_inferred': None,
-                    'row_count': len(df),
-                    'skipped': True,
-                    'warnings': meta_warnings
+                    "source_cols": list(df.columns),
+                    "used_cols": [],
+                    "frequency_inferred": None,
+                    "row_count": len(df),
+                    "skipped": True,
+                    "warnings": meta_warnings,
                 }
                 return out, dividends, metadata
         else:
@@ -213,28 +227,28 @@ def _compute_returns(price_df, return_type='total_return', method='arithmetic',
             if strict:
                 raise ValueError(msg)
             out = pd.DataFrame(index=df.index)
-            out['Return'] = np.nan
+            out["Return"] = np.nan
             dividends = pd.Series(index=df.index, data=np.nan)
             metadata = {
-                'source_cols': list(df.columns),
-                'used_cols': [],
-                'frequency_inferred': None,
-                'row_count': len(df),
-                'skipped': True,
-                'warnings': meta_warnings
+                "source_cols": list(df.columns),
+                "used_cols": [],
+                "frequency_inferred": None,
+                "row_count": len(df),
+                "skipped": True,
+                "warnings": meta_warnings,
             }
             return out, dividends, metadata
     else:
         raise ValueError("return_type must be 'basic' or 'total_return'")
 
     # Normalize freq alias to avoid pandas deprecation (accept 'M' but map to 'ME')
-    if freq == 'M':
-        freq = 'ME'
+    if freq == "M":
+        freq = "ME"
     # Keep resampling/infer_freq logic unchanged
     df = df.sort_index()
     # Ensure price_col is numeric
     if not pd.api.types.is_numeric_dtype(df[price_col]):
-        df[price_col] = pd.to_numeric(df[price_col], errors='coerce')
+        df[price_col] = pd.to_numeric(df[price_col], errors="coerce")
 
     def infer_freq(idx):
         date_diffs = pd.Series(idx).diff().dropna().dt.days
@@ -242,13 +256,14 @@ def _compute_returns(price_df, return_type='total_return', method='arithmetic',
             return None
         mode_diff = date_diffs.mode()[0]
         if mode_diff == 1:
-            return 'D'
+            return "D"
         elif 6 <= mode_diff <= 8:
-            return 'W'
+            return "W"
         elif 27 <= mode_diff <= 32:
-            return 'ME'
+            return "ME"
         else:
             return None
+
     def should_resample(idx, requested_freq):
         input_freq = infer_freq(idx)
         return input_freq is not None and input_freq != requested_freq
@@ -256,53 +271,53 @@ def _compute_returns(price_df, return_type='total_return', method='arithmetic',
     freq_inferred = infer_freq(df.index)
     resample_freq = _freq_to_resample(freq)
     if should_resample(df.index, freq):
-        agg_dict = {price_col: 'last'}
-        if 'Dividends' in df.columns:
-            agg_dict['Dividends'] = 'sum'
+        agg_dict = {price_col: "last"}
+        if "Dividends" in df.columns:
+            agg_dict["Dividends"] = "sum"
         df = df.resample(resample_freq).agg(agg_dict)
 
     # Prepare dividends series to return (aligned to same index)
-    if 'Dividends' in df.columns:
-        dividends = df['Dividends'].copy()
+    if "Dividends" in df.columns:
+        dividends = df["Dividends"].copy()
     else:
         dividends = pd.Series(index=df.index, data=0.0)
 
     # Compute returns according to requested return_type and method
     returns = pd.Series(index=df.index, dtype=float)
 
-    if return_type == 'basic':
+    if return_type == "basic":
         # Basic = price-only pct_change or log change
-        if price_col == 'Adj_Close' and not allow_adj_for_basic:
+        if price_col == "Adj_Close" and not allow_adj_for_basic:
             msg = "Only 'Adj_Close' available but 'basic' requested; not computing basic from adjusted unless allow_adj_for_basic=True."
             meta_warnings.append(msg)
             if strict:
                 raise ValueError(msg)
             returns[:] = np.nan
         else:
-            if method == 'arithmetic':
+            if method == "arithmetic":
                 returns = df[price_col].pct_change().fillna(0.0)
-            elif method == 'log':
+            elif method == "log":
                 returns = np.log(df[price_col] / df[price_col].shift(1)).fillna(0.0)
             else:
                 raise ValueError("method must be 'arithmetic' or 'log'")
-    elif return_type == 'total_return':
+    elif return_type == "total_return":
         # If using Adj_Close prefer it (Adj assumed to include corporate actions);
         # otherwise, compute from Close + Dividends (sum inside resampled period)
-        if price_col == 'Adj_Close':
+        if price_col == "Adj_Close":
             # Adj_Close is already total-return adjusted; compute basic pct/log over Adj_Close
-            if method == 'arithmetic':
-                returns = df['Adj_Close'].pct_change().fillna(0.0)
-            elif method == 'log':
-                returns = np.log(df['Adj_Close'] / df['Adj_Close'].shift(1)).fillna(0.0)
+            if method == "arithmetic":
+                returns = df["Adj_Close"].pct_change().fillna(0.0)
+            elif method == "log":
+                returns = np.log(df["Adj_Close"] / df["Adj_Close"].shift(1)).fillna(0.0)
             else:
                 raise ValueError("method must be 'arithmetic' or 'log'")
         else:
             # price_col == 'Close' -> must include dividends in numerator to compute total return
-            prev = df['Close'].shift(1)
-            if method == 'arithmetic':
-                returns = ((df['Close'] + dividends) / prev - 1).fillna(0.0)
-            elif method == 'log':
-                returns = np.log((df['Close'] + dividends) / prev).fillna(0.0)
+            prev = df["Close"].shift(1)
+            if method == "arithmetic":
+                returns = ((df["Close"] + dividends) / prev - 1).fillna(0.0)
+            elif method == "log":
+                returns = np.log((df["Close"] + dividends) / prev).fillna(0.0)
             else:
                 raise ValueError("method must be 'arithmetic' or 'log'")
     else:
@@ -313,26 +328,38 @@ def _compute_returns(price_df, return_type='total_return', method='arithmetic',
         returns = returns.round(round_decimals)
 
     # Prepare return DataFrame and metadata
-    returns_df = pd.DataFrame({'Return': returns})
+    returns_df = pd.DataFrame({"Return": returns})
     if asset_label:
-        returns_df['Asset'] = asset_label
+        returns_df["Asset"] = asset_label
 
     used_cols = [price_col]
-    if 'Dividends' in df.columns:
-        used_cols.append('Dividends')
+    if "Dividends" in df.columns:
+        used_cols.append("Dividends")
 
     metadata = {
-        'source_cols': list(price_df.columns),
-        'used_cols': used_cols,
-        'frequency_inferred': freq_inferred,
-        'row_count': len(df),
-        'skipped': False,
-        'warnings': meta_warnings
+        "source_cols": list(price_df.columns),
+        "used_cols": used_cols,
+        "frequency_inferred": freq_inferred,
+        "row_count": len(df),
+        "skipped": False,
+        "warnings": meta_warnings,
     }
 
     return returns_df, dividends, metadata
 
-def compute_returns_universal(data, method='arithmetic', include_dividends=True, asset_label=None, freq='M', round_decimals=6, return_type='total_return', allow_adj_for_basic=False, strict=False, return_meta=False):
+
+def compute_returns_universal(
+    data,
+    method="arithmetic",
+    include_dividends=True,
+    asset_label=None,
+    freq="M",
+    round_decimals=6,
+    return_type="total_return",
+    allow_adj_for_basic=False,
+    strict=False,
+    return_meta=False,
+):
     """
     Universal returns calculation for single or group assets.
 
@@ -399,25 +426,27 @@ def compute_returns_universal(data, method='arithmetic', include_dividends=True,
     """
     # Standardize input data
     multi_ticker = False
-    if isinstance(data, pd.DataFrame) and 'Ticker' in data.columns:
-        multi_ticker = data['Ticker'].nunique() > 1
+    if isinstance(data, pd.DataFrame) and "Ticker" in data.columns:
+        multi_ticker = data["Ticker"].nunique() > 1
     std_data = standardize_data(data, asset=asset_label, frequency=freq, multi_ticker=multi_ticker)
 
     # If multi-ticker, calculate returns for each ticker
     if multi_ticker:
         # Get all unique tickers from the standardized data
-        if 'Ticker' in std_data.columns:
-            tickers = std_data['Ticker'].unique()
+        if "Ticker" in std_data.columns:
+            tickers = std_data["Ticker"].unique()
         else:
             # Fallback: extract tickers from column names
-            tickers = set(col.split('_')[0] for col in std_data.columns if '_' in col)
+            tickers = set(col.split("_")[0] for col in std_data.columns if "_" in col)
         returns_dict = {}
         dividends_group = {}
         metadata_group = {}
         for ticker in set(tickers):
-            adj_col = f'{ticker}_Adj_Close'
-            close_col = f'{ticker}_Close'
-            dividend_col = f'{ticker}_Dividends' if f'{ticker}_Dividends' in std_data.columns else None
+            adj_col = f"{ticker}_Adj_Close"
+            close_col = f"{ticker}_Close"
+            dividend_col = (
+                f"{ticker}_Dividends" if f"{ticker}_Dividends" in std_data.columns else None
+            )
 
             # Build per-ticker DataFrame with whatever columns are present (do not change calculation based on include_dividends)
             cols = []
@@ -429,18 +458,21 @@ def compute_returns_universal(data, method='arithmetic', include_dividends=True,
                 cols.append(dividend_col)
 
             if not cols:
-                warnings.warn(f"No price data found for ticker '{ticker}'. Skipping returns calculation for this ticker.")
+                warnings.warn(
+                    f"No price data found for ticker '{ticker}'. Skipping returns calculation for this ticker.",
+                    stacklevel=2,
+                )
                 continue
 
             df = std_data[cols].copy()
             # Rename to canonical names expected by _compute_returns
             rename_dict = {}
             if adj_col in df.columns:
-                rename_dict[adj_col] = 'Adj_Close'
+                rename_dict[adj_col] = "Adj_Close"
             if close_col in df.columns:
-                rename_dict[close_col] = 'Close'
+                rename_dict[close_col] = "Close"
             if dividend_col and dividend_col in df.columns:
-                rename_dict[dividend_col] = 'Dividends'
+                rename_dict[dividend_col] = "Dividends"
             df = df.rename(columns=rename_dict)
 
             try:
@@ -452,26 +484,35 @@ def compute_returns_universal(data, method='arithmetic', include_dividends=True,
                     asset_label=ticker,
                     freq=freq,
                     round_decimals=round_decimals,
-                    strict=strict
+                    strict=strict,
                 )
             except ValueError as e:
-                warnings.warn(f"Returns calculation failed for ticker '{ticker}': {e}")
+                warnings.warn(
+                    f"Returns calculation failed for ticker '{ticker}': {e}", stacklevel=2
+                )
                 continue
 
-            returns_dict[ticker] = returns_df['Return']
+            returns_dict[ticker] = returns_df["Return"]
             # Always capture dividends and metadata from _compute_returns
             dividends_group[ticker] = dividends_ser
             # Enhance metadata with explicit dividend flags
             meta = dict(meta)  # shallow copy
-            meta['dividends_returned'] = True
-            meta['dividends_included_in_returns'] = 'Dividends' in meta.get('used_cols', [])
+            meta["dividends_returned"] = True
+            meta["dividends_included_in_returns"] = "Dividends" in meta.get("used_cols", [])
             # dividends_output_included reflects whether this top-level call will include dividends in its output
-            meta['dividends_output_included'] = bool(include_dividends)
+            meta["dividends_output_included"] = bool(include_dividends)
             metadata_group[ticker] = meta
 
         if not returns_dict:
-            warnings.warn("No valid tickers with price data found. Returning empty DataFrame.")
-            return pd.DataFrame() if not return_meta and not include_dividends else (pd.DataFrame(), {} if include_dividends else None, {})
+            warnings.warn(
+                "No valid tickers with price data found. Returning empty DataFrame.",
+                stacklevel=2,
+            )
+            return (
+                pd.DataFrame()
+                if not return_meta and not include_dividends
+                else (pd.DataFrame(), {} if include_dividends else None, {})
+            )
 
         group_returns = pd.DataFrame(returns_dict)
         group_returns.index.name = "Date"
@@ -497,20 +538,26 @@ def compute_returns_universal(data, method='arithmetic', include_dividends=True,
                     else:
                         # no data -> all missing
                         mask_series = {str(d): 1 for d in group_returns.index.astype(str)}
-                    metadata_group[t]['dividends_missing_mask'] = mask_series
+                    metadata_group[t]["dividends_missing_mask"] = mask_series
             except Exception:
                 # fallback: keep dict if concat fails
                 dividends_df = dividends_group
                 for t in metadata_group.keys():
-                    metadata_group[t]['dividends_missing_mask'] = {}
+                    metadata_group[t]["dividends_missing_mask"] = {}
         else:
             dividends_df = pd.DataFrame(index=group_returns.index)
             for t in metadata_group.keys():
-                metadata_group[t]['dividends_missing_mask'] = {str(d): 1 for d in group_returns.index.astype(str)}
+                metadata_group[t]["dividends_missing_mask"] = {
+                    str(d): 1 for d in group_returns.index.astype(str)
+                }
 
         # Decide return shape depending on include_dividends and return_meta
         if return_meta:
-            return group_returns, (dividends_df if include_dividends else pd.DataFrame()), metadata_group
+            return (
+                group_returns,
+                (dividends_df if include_dividends else pd.DataFrame()),
+                metadata_group,
+            )
         if include_dividends:
             return group_returns, dividends_df
         return group_returns
@@ -518,12 +565,12 @@ def compute_returns_universal(data, method='arithmetic', include_dividends=True,
     else:
         # Single asset
         cols = []
-        if 'Adj_Close' in std_data.columns and std_data['Adj_Close'].notna().any():
-            cols.append('Adj_Close')
-        if 'Close' in std_data.columns and std_data['Close'].notna().any():
-            cols.append('Close')
-        if 'Dividends' in std_data.columns:
-            cols.append('Dividends')
+        if "Adj_Close" in std_data.columns and std_data["Adj_Close"].notna().any():
+            cols.append("Adj_Close")
+        if "Close" in std_data.columns and std_data["Close"].notna().any():
+            cols.append("Close")
+        if "Dividends" in std_data.columns:
+            cols.append("Dividends")
         if not cols:
             raise ValueError("Neither 'Adj_Close' nor 'Close' found in standardized data.")
         df = std_data[cols].copy()
@@ -535,26 +582,32 @@ def compute_returns_universal(data, method='arithmetic', include_dividends=True,
             asset_label=asset_label,
             freq=freq,
             round_decimals=round_decimals,
-            strict=strict
+            strict=strict,
         )
 
         # Enhance metadata with explicit dividend flags (internal guarantee)
         metadata = dict(metadata)
-        metadata['dividends_returned'] = True
-        metadata['dividends_included_in_returns'] = 'Dividends' in metadata.get('used_cols', [])
-        metadata['dividends_output_included'] = bool(include_dividends)
+        metadata["dividends_returned"] = True
+        metadata["dividends_included_in_returns"] = "Dividends" in metadata.get("used_cols", [])
+        metadata["dividends_output_included"] = bool(include_dividends)
         # capture missing mask and fill dividends for single-asset
         if isinstance(dividends, pd.Series):
             missing_mask = dividends.isna()
-            metadata['dividends_missing_mask'] = missing_mask.astype(int).to_dict()
+            metadata["dividends_missing_mask"] = missing_mask.astype(int).to_dict()
             dividends = dividends.fillna(0.0)
         elif isinstance(dividends, pd.DataFrame):
             missing_mask = dividends.isna()
-            metadata['dividends_missing_mask'] = {c: missing_mask[c].astype(int).to_dict() for c in missing_mask.columns}
+            metadata["dividends_missing_mask"] = {
+                c: missing_mask[c].astype(int).to_dict() for c in missing_mask.columns
+            }
 
         # Return according to include_dividends and return_meta contract
         if return_meta:
-            return returns_df, (dividends if include_dividends else pd.Series(dtype=float)), metadata
+            return (
+                returns_df,
+                (dividends if include_dividends else pd.Series(dtype=float)),
+                metadata,
+            )
         if include_dividends:
             return returns_df, dividends
         return returns_df

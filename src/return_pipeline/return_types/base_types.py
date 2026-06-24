@@ -8,18 +8,21 @@ Author: Fatima-Ezzahra Jabiri
 Date: 2025-08-20
 """
 
-from typing import Dict, List, TypedDict, Optional
+from typing import TypedDict
+
 
 class ReturnTypeInfo(TypedDict):
     name: str
     description: str
-    required_cols: List[str]
+    required_cols: list[str]
     wealth_type: str
+
 
 class AssetReturnTypes(TypedDict):
     total_return: ReturnTypeInfo
     accumulated: ReturnTypeInfo
     basic: ReturnTypeInfo
+
 
 class ColumnGroup(TypedDict):
     return_col: str
@@ -27,10 +30,11 @@ class ColumnGroup(TypedDict):
     nominal_wealth: str
     real_wealth: str
 
+
 class AssetColumnNames(TypedDict):
-    inputs: Dict[str, str]
+    inputs: dict[str, str]
     total_return: ColumnGroup
     accumulated: ColumnGroup
     basic: ColumnGroup
-    inflation: Dict[str, str]
-    metrics: Dict[str, str]
+    inflation: dict[str, str]
+    metrics: dict[str, str]
